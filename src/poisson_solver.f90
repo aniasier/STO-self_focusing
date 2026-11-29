@@ -396,7 +396,7 @@ CONTAINS
                         ! 4. SOR Mixing
                         potential(i,j,k) = (1.0d0 - alfa) * old_val + alfa * res
                         
-                        max_err = max(max_err, abs(potential(i,j,k) - old_val))
+                        max_err = max(max_err, abs(res- old_val))
                     end do
                 end do
             end do
@@ -506,7 +506,7 @@ CONTAINS
                         ! 3. Apply mixing (Successive Over-Relaxation)
                         potential(i,j,k) = (1.0d0 - alfa) * old_val + alfa * res
                         ! Track maximum change for convergence
-                        max_err = max(max_err, abs(potential(i,j,k) - old_val))
+                        max_err = max(max_err, abs(res - old_val))
                     end do
                 end do
             end do

@@ -125,7 +125,7 @@ MODULE WRITERS
             DO j = 1, Ny
                 val = 0.0d0
                 ! Integrate over z dimension
-                val = val + potential(i,j,z0_indx)
+                val = potential(i,j,z0_indx)
                 x = (i-1) * dx / fnm2au
                 y = (j-1) * dx / fnm2au
                 WRITE(unit, '(3ES30.16E3)') x, y, val / feV2au
@@ -136,6 +136,72 @@ MODULE WRITERS
         CLOSE(unit)
         
     END SUBROUTINE WRITE_POTENTIAL_2D_XY_SLICE
+
+
+     SUBROUTINE WRITE_POTENTIAL_2D_XZ_SLICE(potential, Nx, Ny, Nz, dx, dz, y0_indx, filename)
+        IMPLICIT NONE
+        INTEGER*4, INTENT(IN) :: Nx, Ny, Nz, y0_indx
+        REAL*8, INTENT(IN) :: potential(Nx, Ny, Nz), dx, dz
+        CHARACTER(LEN=*), INTENT(IN) :: filename
+        INTEGER*4 :: i, k, unit
+        REAL*8 :: x, val, z
+        
+        ! Open file for writing
+        OPEN(NEWUNIT=unit, FILE=TRIM(filename), STATUS='REPLACE', ACTION='WRITE')
+        
+        ! Write header comment for clarity
+        WRITE(unit, '(A)') '# 2D Potential Projection onto X-Y plane'
+        WRITE(unit, '(A)') '# x y potential at y0'
+        
+        ! Write 2D projection (integrate over z)
+        DO i = 1, Nx
+            DO k = 1, Nz
+                val = 0.0d0
+                ! Integrate over z dimension
+                val = potential(i,y0_indx, k)
+                x = (i-1) * dx / fnm2au
+                z = (k-1) * dz / fnm2au
+                WRITE(unit, '(3ES30.16E3)') x, z, val / feV2au
+            END DO
+            WRITE(unit, '(200e20.12)')
+        END DO
+        
+        CLOSE(unit)
+        
+    END SUBROUTINE WRITE_POTENTIAL_2D_XZ_SLICE
+
+
+    SUBROUTINE WRITE_POTENTIAL_2D_YZ_SLICE(potential, Nx, Ny, Nz, dx, dz, x0_indx, filename)
+        IMPLICIT NONE
+        INTEGER*4, INTENT(IN) :: Nx, Ny, Nz, x0_indx
+        REAL*8, INTENT(IN) :: potential(Nx, Ny, Nz), dx, dz
+        CHARACTER(LEN=*), INTENT(IN) :: filename
+        INTEGER*4 :: j, k, unit
+        REAL*8 :: y, val, z
+        
+        ! Open file for writing
+        OPEN(NEWUNIT=unit, FILE=TRIM(filename), STATUS='REPLACE', ACTION='WRITE')
+        
+        ! Write header comment for clarity
+        WRITE(unit, '(A)') '# 2D Potential Projection onto Z-Y plane'
+        WRITE(unit, '(A)') '# y z potential at x0'
+        
+        ! Write 2D projection (integrate over z)
+        DO j = 1, Ny
+            DO k = 1, Nz
+                val = 0.0d0
+                ! Integrate over z dimension
+                val = potential(x0_indx, j, k)
+                y = (j-1) * dx / fnm2au
+                z = (k-1) * dz / fnm2au
+                WRITE(unit, '(3ES30.16E3)') y, z, val / feV2au
+            END DO
+            WRITE(unit, '(200e20.12)')
+        END DO
+        
+        CLOSE(unit)
+        
+    END SUBROUTINE WRITE_POTENTIAL_2D_YZ_SLICE
 
     SUBROUTINE WRITE_POTENTIAL_CROSS_SECTION(potential, Nx, Ny, Nz, dz, filename)
         IMPLICIT NONE

@@ -6,7 +6,7 @@
     dx = 1.0
     dz_1d = 0.02
     dz_3d = 0.5
-    z0_indx = 10
+    z0_indx = 50
     max_iter = 100000
     max_iter_scf = 40
     tol = 1e-09
@@ -19,9 +19,10 @@
 &physical_parameters
     n0_trapped = 5.0
     l_trapped = 15.0
-    m1 = 0.28
+    m1 = 0.7
     m2 = 3.5
     norbital = 1
     sigma = 5.0
 /
+
 

@@ -71,6 +71,76 @@ MODULE WRITERS
         
     END SUBROUTINE WRITE_DENSITY_2D_XY
 
+
+    SUBROUTINE WRITE_DENSITY_2D_XZ(density, Nx, Ny, Nz, dx, dz, filename)
+        IMPLICIT NONE
+        INTEGER*4, INTENT(IN) :: Nx, Ny, Nz
+        REAL*8, INTENT(IN) :: density(Nx, Ny, Nz), dx, dz
+        CHARACTER(LEN=*), INTENT(IN) :: filename
+        INTEGER*4 :: i, j, k, unit
+        REAL*8 :: x, y, val, z
+        
+        ! Open file for writing
+        OPEN(NEWUNIT=unit, FILE=TRIM(filename), STATUS='REPLACE', ACTION='WRITE')
+        
+        ! Write header comment for clarity
+        WRITE(unit, '(A)') '# 2D Density Projection onto X-Z plane'
+        WRITE(unit, '(A)') '# x z integrated_density'
+        
+        ! Write 2D projection (integrate over y)
+        DO i = 1, Nx
+            DO k = 1, Nz
+                val = 0.0d0
+                ! Integrate over y dimension
+                DO j = 1, Ny
+                    val = val + density(i,j,k) * dx
+                END DO
+                x = (i-1) * dx / fnm2au
+                z = (k-1) * dz / fnm2au
+                WRITE(unit, '(3G25.16)') x, z, val
+            END DO
+            WRITE(unit, '(A)') ''  ! Blank line for gnuplot
+        END DO
+        
+        CLOSE(unit)
+        
+    END SUBROUTINE WRITE_DENSITY_2D_XZ
+
+
+    SUBROUTINE WRITE_DENSITY_2D_YZ(density, Nx, Ny, Nz, dx, dz, filename)
+        IMPLICIT NONE
+        INTEGER*4, INTENT(IN) :: Nx, Ny, Nz
+        REAL*8, INTENT(IN) :: density(Nx, Ny, Nz), dx, dz
+        CHARACTER(LEN=*), INTENT(IN) :: filename
+        INTEGER*4 :: i, j, k, unit
+        REAL*8 :: x, y, val, z
+        
+        ! Open file for writing
+        OPEN(NEWUNIT=unit, FILE=TRIM(filename), STATUS='REPLACE', ACTION='WRITE')
+        
+        ! Write header comment for clarity
+        WRITE(unit, '(A)') '# 2D Density Projection onto X-Z plane'
+        WRITE(unit, '(A)') '# x z integrated_density'
+        
+        ! Write 2D projection (integrate over y)
+        DO j = 1, Ny
+            DO k = 1, Nz
+                val = 0.0d0
+                ! Integrate over y dimension
+                DO i = 1, Nx
+                    val = val + density(i,j,k) * dx
+                END DO
+                y = (j-1) * dx / fnm2au
+                z = (k-1) * dz / fnm2au
+                WRITE(unit, '(3G25.16)') y, z, val
+            END DO
+            WRITE(unit, '(A)') ''  ! Blank line for gnuplot
+        END DO
+        
+        CLOSE(unit)
+        
+    END SUBROUTINE WRITE_DENSITY_2D_YZ
+
     SUBROUTINE WRITE_POTENTIAL_2D_XY(potential, Nx, Ny, Nz, dx,dz, filename)
         IMPLICIT NONE
         INTEGER*4, INTENT(IN) :: Nx, Ny, Nz

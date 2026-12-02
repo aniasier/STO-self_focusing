@@ -3,7 +3,25 @@ MODULE UTILS
     IMPLICIT NONE
     CONTAINS
 
-    function initial_psi(x,y,z,x0,y0,z0,sigma) result(val)
+    function initial_psi_v1(x, y, z, x0, y0, z_start, L_well, sigma) result(val)
+        implicit none
+
+        double precision, intent(in) :: x, y, z, x0, y0, z_start, L_well, sigma
+        double precision :: val, z_end
+
+        z_end = z_start + L_well
+
+        if (z > z_start .and. z < z_end) then
+            val = exp(-((x - x0)**2 + (y - y0)**2) / (2.0d0 * sigma**2)) * &
+                sin(pi * (z - z_start) / L_well)
+        else
+            val = 0.0d0
+        end if
+
+    end function initial_psi_v1
+
+
+    function initial_psi(x, y, z, x0, y0, z0, sigma) result(val)
         implicit none
 
         double precision, intent(in) :: x, y, z, x0, y0, z0, sigma
@@ -13,6 +31,7 @@ MODULE UTILS
         exp(-((x-x0)**2 + (y-y0)**2 + (z-z0)**2) / (2.0d0*sigma**2))
 
     end function initial_psi
+
 
     function initial_psi_v2(x,y,z,x0,y0,z0,sigma_x,sigma_y,sigma_z) result(val)
         implicit none
@@ -120,7 +139,7 @@ MODULE UTILS
                     x=(i-1)*dx
                     y=(j-1)*dx
                     z=(k-1)*dz
-                    psi(i,j,k)=initial_psi(x,y,z,x0,y0,z0,sigma)
+                    psi(i,j,k)=initial_psi(x,y,z,x0,y0,z0, sigma)
                 enddo
             enddo
         enddo

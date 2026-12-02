@@ -4,14 +4,15 @@ MODULE SCHRODINGER
     IMPLICIT NONE
     CONTAINS
 
-    SUBROUTINE IMAGINARY_TIME(potential, Nx, Ny, Nz, dx, dz, dt, MAX_TIME, m1, m2, init_psi, final_psi, final_energy, tol)
+    SUBROUTINE IMAGINARY_TIME(potential, Nx, Ny, Nz, dx, dz, dt, MAX_TIME, m1, m2, init_psi, final_psi, final_energy,&
+         tol, k_well_end)
         IMPLICIT NONE
         REAL*8, INTENT(IN) :: potential(:,:,:)
         REAL*8, INTENT(IN) :: init_psi(:,:,:)
         REAL*8, INTENT(OUT) :: final_psi(Nx,Ny,Nz)
         REAL*8, INTENT(OUT) :: final_energy
         REAL*8, INTENT(IN) :: dx, dz, m1, m2, dt, tol
-        INTEGER*4, INTENT(IN) :: Nx, Ny, Nz, MAX_TIME
+        INTEGER*4, INTENT(IN) :: Nx, Ny, Nz, MAX_TIME, k_well_end
         REAL*8, ALLOCATABLE :: psi(:,:,:)
         REAL*8, ALLOCATABLE :: psi_new(:,:,:)
         REAL*8, ALLOCATABLE :: ham(:,:,:)
@@ -45,7 +46,7 @@ MODULE SCHRODINGER
         DO iter =1, MAX_TIME
             ham(:,:,:) = 0.0d0
             !!$omp parallel do collapse(3) schedule(static)
-            DO k=2, Nz-1
+            DO k=2, Nz - 1
                 DO  j=2, Ny-1
                     DO i=2, Nx-1
                         ham(i,j,k) = -1/(2.0d0*m1)*(( psi(i+1,j,k)+psi(i-1,j,k) + psi(i,j+1,k)+psi(i,j-1,k)-&
@@ -82,9 +83,9 @@ MODULE SCHRODINGER
             psi_new = psi_new/norm
             ! psi_new = psi_new / norm
 
-            DO i=2, Nx-1
+            DO k=2,Nz - 1
                 DO  j=2, Ny-1
-                    DO k=2, Nz-1
+                    DO i=2, Nx-1
                         ham_temp = -1/(2.0d0*m1)*((psi_new(i+1,j,k)+psi_new(i-1,j,k) + psi_new(i,j+1,k)+psi_new(i,j-1,k)-&
                         4.d0*psi_new(i,j,k))/(dx**2) + (psi_new(i,j,k+1)+psi_new(i,j,k-1) - 2.d0*psi_new(i,j,k) )/dz**2) &
                         + potential(i,j,k) * psi_new(i,j,k)

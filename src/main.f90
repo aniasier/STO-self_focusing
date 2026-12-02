@@ -7,7 +7,8 @@ PROGRAM MAIN
     USE WRITERS
     USE SCHRODINGER
     IMPLICIT NONE
-    REAL*8 :: eps_0
+    REAL*8 :: eps_0, eps_sto, L_well, z_start
+    INTEGER*4 :: k_well_start, k_well_end
     REAL*8, ALLOCATABLE :: charge_trapped(:)
     REAL*8, ALLOCATABLE :: potential_z(:) ! potential calculated on the dense grid for epsilon calculation
     REAL*8, ALLOCATABLE :: potential_z_3d(:) ! interpolates on the coarse grid
@@ -21,6 +22,7 @@ PROGRAM MAIN
     REAL*8, ALLOCATABLE :: density(:, :, :)
     REAL*8, ALLOCATABLE :: init_psi(:,:,:)
     REAL*8, ALLOCATABLE :: final_psi(:,:,:)
+    REAL*8, ALLOCATABLE :: density_old(:, :, :)
     REAL*8 :: x0, y0, z0 ! gauss centering
     INTEGER*4 :: i, j, k, iter
     REAL*8 :: beta
@@ -31,9 +33,15 @@ PROGRAM MAIN
     call system_clock(clock_start, clock_rate)
     beta = 0.5d0
     eps_0=100 ! <- do wzoru na permittivity wyraz wolny
+    eps_sto = 25000
+    
     ! thickness=12.0*fnm2au
     CALL GET_INDATA("./data/input.nml")
-
+    k_well_start = 1
+    k_well_end = 20
+    L_well= (k_well_end - k_well_start) * dz_3d
+    z_start= (k_well_start - 1) * dz_3d
+    z0 = z_start + 0.5d0 * L_well
     ALLOCATE(charge_trapped(nz_1d))
     ALLOCATE(electric_field(nz_1d))
     ALLOCATE(electric_field_temp(nz_3d))
@@ -48,6 +56,7 @@ PROGRAM MAIN
     ALLOCATE(density(nx, ny,nz_3d))
     ALLOCATE(init_psi(nx, ny, nz_3d))
     ALLOCATE(final_psi(nx, ny, nz_3d))
+    ALLOCATE(density_old(nx, ny, nz_3d))
     
     potential_eps0(:,:,:) =0.0d0
     potential_temp(:,:,:) =0.0d0
@@ -58,10 +67,7 @@ PROGRAM MAIN
     y0 = (ny-1)*dx/2.0d0
     z0 = (z0_indx)*dz_3d
     ! stage 1: z direction
-    CALL POISSON_ZDIRECTION_INIT(n0_trapped, L_trapped, eps_0, nz_1d, dz_1d, charge_trapped, electric_field, potential_z)
-    potential_z = potential_z-maxval(potential_z)
-    CALL WRITE_FUNCTION(-potential_z, nz_1d, dz_1d, './data/potential_z_check_1d.dat')
-    CALL INTERPOLATE_1D(-potential_z, nz_1d, dz_1d, potential_z_3d, nz_3d, dz_3d)
+    CALL GET_STEPLIKE_EPSILON(eps_0, eps_sto, k_well_end, nx, ny, nz_3d, epsilon)
     CALL GET_INIT_PSI(init_psi, Nx, Ny, Nz_3d, x0, y0, z0, sigma, dx, dz_3d)
     CALL GET_DENSITY(density, init_psi, nx, ny, nz_3d)
     CALL WRITE_DENSITY_2D_XY(density, nx, ny, nz_3d, dx,dz_3d, './data/density_init.dat')
@@ -70,14 +76,14 @@ PROGRAM MAIN
     CALL WRITE_DENSITY_CROSS_SECTION_Y(density, Nx, Ny, Nz_3d, dx, z0_indx, './data/density_init_crossection_y.dat')
     ! stage 2: dielectric
     CALL Poisson(potential_temp, -density, 100.0d0, alfa, Nx, Ny, Nz_3d, dx, dz_3d, tol, MAX_ITER)
-    CALL WRITE_POTENTIAL_2D_XY_SLICE(potential_temp, Nx, Ny, Nz_3D, dx, dz_3D, z0_indx, './data/potential_temp.dat')
-    CALL INTERPOLATE_1D(electric_field, Nz_1d, dz_1d, electric_field_temp, Nz_3D, dz_3D)
-    CALL UPDATE_EPSILON_3D(potential_temp, electric_field_temp, eps_0, Nx, Ny, Nz_3d, dx, dz_3d, epsilon, 1.0d0)
-    CALL WRITE_FUNCTION(epsilon(1,1,:), nz_3d, dz_3d, './data/epsilon_check_3d_start.dat')
-    CALL WRITE_FUNCTION(epsilon(nx, ny,:), nz_3d, dz_3d, './data/epsilon_check_3d_end.dat')
+    CALL WRITE_POTENTIAL_2D_XY_SLICE(potential_temp, Nx, Ny, Nz_3D, dx, dz_3D, z0_indx, './data/potential_temp_z0.dat')
+    CALL WRITE_POTENTIAL_2D_XZ_SLICE(potential_temp, nx, ny, nz_3d, dx, dz_3d, ceiling((ny-1)/2.0d0), &
+        './data/potential_temp_y0.dat')
+    CALL WRITE_POTENTIAL_2D_YZ_SLICE(potential_temp, nx, ny, nz_3d, dx, dz_3d, ceiling((nx-1)/2.0d0), &
+        './data/potential_temp_x0.dat')
     ! stage 3: poisson in 3d with changing dielectric function
     energy_old = 1.d99
-    eps_local = epsilon(ceiling((nx-1)/2.0d0), ceiling((ny-1)/2.0d0), z0_indx)
+    eps_local = eps_0
     
     DO iter = 1, MAX_ITER_SCF
         potential_new(:,:,:)  = 0.0d0
@@ -100,7 +106,7 @@ PROGRAM MAIN
         DO k=1, Nz_3d
             DO j=1, Ny
                 DO i=1, Nx
-                    potential(i,j,k)=(potential_new(i,j,k)-potential_eps0(i,j,k))!+potential_z_3d(k)
+                    potential(i,j,k)=(potential_new(i,j,k)-potential_eps0(i,j,k))
                 END DO
             END DO
         END DO
@@ -110,20 +116,18 @@ PROGRAM MAIN
         './data/potential_diff_y0.dat')
         CALL WRITE_POTENTIAL_2D_YZ_SLICE(potential, nx, ny, nz_3d, dx, dz_3d, ceiling((nx-1)/2.0d0), &
         './data/potential_diff_x0.dat')
+        density_old = density
         
-        CALL IMAGINARY_TIME(potential, Nx, Ny, Nz_3d, dx, dz_3d, dt, MAX_TIME, m1, m2, init_psi, final_psi, energy, tol)
+        CALL IMAGINARY_TIME(potential, Nx, Ny, Nz_3d, dx, dz_3d, dt, MAX_TIME, m1, m2, init_psi, final_psi, energy,&
+         tol, k_well_end)
         CALL GET_DENSITY(density, final_psi, nx, ny, nz_3d)
+        density = beta * density + (1.0d0 - beta) * density_old
         CALL WRITE_DENSITY_2D_YZ(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_yz.dat')
         CALL WRITE_DENSITY_2D_XZ(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_xz.dat')
         CALL WRITE_DENSITY_2D_XY(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_xy.dat')
 
         PRINT *, "DEBUG iter:", iter, "Integral of density:", sum(density)*dx*dx*dz_3d
         PRINT *, "DEBUG iter:", iter, "Max density:", maxval(density)
-        CALL UPDATE_EPSILON_3D(potential_new, electric_field_temp, eps_0, Nx, Ny, Nz_3d, dx, dz_3d, epsilon, 0.3d0)
-        CALL WRITE_FUNCTION(epsilon(1,1,:), nz_3d, dz_3d, './data/epsilon_check_3d_start_iter.dat')
-        CALL WRITE_FUNCTION(epsilon(ceiling((nx-1)/2.0d0),ceiling((ny-1)/2.0d0),:), nz_3d, dz_3d, &
-        './data/epsilon_check_3d_middle_iter.dat')
-    
         if (abs(energy-energy_old) < tol_scf) then
                 print*, "Converged after", iter, "iterations"
                 exit

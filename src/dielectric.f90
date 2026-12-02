@@ -18,6 +18,22 @@ MODULE DIELECTRIC
     return
 end
 
+SUBROUTINE GET_STEPLIKE_EPSILON(eps0, eps_sto, k_well_end, nx, ny, nz, epsilon)
+    IMPLICIT NONE
+    REAL*8, INTENT(IN) :: eps0, eps_sto
+    INTEGER*4, INTENT(IN) :: nx, ny, nz, k_well_end
+    REAL*8, INTENT(OUT) :: epsilon(nx, ny, nz)
+    INTEGER*4 :: k
+
+    DO k = 1, nz
+        IF (k > k_well_end) THEN
+            epsilon(:, :, k) = eps_sto
+        ELSE 
+            epsilon(:, :, k) = eps0
+        END IF
+    END DO
+END SUBROUTINE GET_STEPLIKE_EPSILON
+
 SUBROUTINE GET_EPSILON(potential_1d, eps0, &
                        nx, ny, &
                        nz_1d, dz_1d, &

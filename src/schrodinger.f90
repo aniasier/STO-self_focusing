@@ -46,7 +46,7 @@ MODULE SCHRODINGER
         DO iter =1, MAX_TIME
             ham(:,:,:) = 0.0d0
             !!$omp parallel do collapse(3) schedule(static)
-            DO k=2, Nz - 1
+            DO k=2, k_well_end - 1
                 DO  j=2, Ny-1
                     DO i=2, Nx-1
                         ham(i,j,k) = -1/(2.0d0*m1)*(( psi(i+1,j,k)+psi(i-1,j,k) + psi(i,j+1,k)+psi(i,j-1,k)-&
@@ -63,7 +63,7 @@ MODULE SCHRODINGER
             psi_new(:,1,:)  = 0.d0
             psi_new(:,Ny,:) = 0.d0
             psi_new(:,:,1)  = 0.d0
-            psi_new(:,:,Nz) = 0.d0
+            psi_new(:,:,k_well_end:Nz) = 0.d0
             energy = 0.d0
             ham(:,:,:) = 0.0d0
 
@@ -83,7 +83,7 @@ MODULE SCHRODINGER
             psi_new = psi_new/norm
             ! psi_new = psi_new / norm
 
-            DO k=2,Nz - 1
+            DO k=2,k_well_end - 1
                 DO  j=2, Ny-1
                     DO i=2, Nx-1
                         ham_temp = -1/(2.0d0*m1)*((psi_new(i+1,j,k)+psi_new(i-1,j,k) + psi_new(i,j+1,k)+psi_new(i,j-1,k)-&

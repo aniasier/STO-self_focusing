@@ -38,7 +38,7 @@ PROGRAM MAIN
     ! thickness=12.0*fnm2au
     CALL GET_INDATA("./data/input.nml")
     k_well_start = 1
-    k_well_end = 20
+    k_well_end = 100
     L_well= (k_well_end - k_well_start) * dz_3d
     z_start= (k_well_start - 1) * dz_3d
     z0 = z_start + 0.5d0 * L_well
@@ -68,7 +68,7 @@ PROGRAM MAIN
     z0 = (z0_indx)*dz_3d
     ! stage 1: z direction
     CALL GET_STEPLIKE_EPSILON(eps_0, eps_sto, k_well_end, nx, ny, nz_3d, epsilon)
-    CALL GET_INIT_PSI(init_psi, Nx, Ny, Nz_3d, x0, y0, z0, sigma, dx, dz_3d)
+    CALL GET_INIT_PSI(init_psi, Nx, Ny, Nz_3d, x0, y0, z_start, L_well, sigma, dx, dz_3d)
     CALL GET_DENSITY(density, init_psi, nx, ny, nz_3d)
     CALL WRITE_DENSITY_2D_XY(density, nx, ny, nz_3d, dx,dz_3d, './data/density_init.dat')
     CALL WRITE_DENSITY_CROSS_SECTION(density, Nx, Ny, Nz_3d, dz_3d, './data/density_init_crossection_z.dat')

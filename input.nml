@@ -9,7 +9,7 @@
     z0_indx = 50
     max_iter = 100000
     max_iter_scf = 40
-    tol = 1e-09
+    tol = 1e-10
     tol_scf = 1e-07
     alfa = 0.5
     dt = 1e-08

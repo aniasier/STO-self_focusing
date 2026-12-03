@@ -19,6 +19,7 @@ PROGRAM MAIN
     REAL*8, ALLOCATABLE :: potential_eps0(:, :, :)
     REAL*8, ALLOCATABLE :: potential_temp(:, :, :)
     REAL*8, ALLOCATABLE :: density(:, :, :)
+    REAL*8, ALLOCATABLE :: density_old(:, :, :)
     REAL*8, ALLOCATABLE :: init_psi(:,:,:)
     REAL*8, ALLOCATABLE :: final_psi(:,:,:)
     REAL*8 :: x0, y0, z0 ! gauss centering
@@ -48,6 +49,7 @@ PROGRAM MAIN
     ALLOCATE(density(nx, ny,nz_3d))
     ALLOCATE(init_psi(nx, ny, nz_3d))
     ALLOCATE(final_psi(nx, ny, nz_3d))
+    ALLOCATE(density_old(nx, ny,nz_3d))
     
     potential_eps0(:,:,:) =0.0d0
     potential_temp(:,:,:) =0.0d0
@@ -77,11 +79,11 @@ PROGRAM MAIN
     CALL WRITE_FUNCTION(epsilon(nx, ny,:), nz_3d, dz_3d, './data/epsilon_check_3d_end.dat')
     ! stage 3: poisson in 3d with changing dielectric function
     energy_old = 1.d99
-    eps_local = epsilon(ceiling((nx-1)/2.0d0), ceiling((ny-1)/2.0d0), z0_indx)
     
     DO iter = 1, MAX_ITER_SCF
         potential_new(:,:,:)  = 0.0d0
         potential_eps0(:,:,:) = 0.0d0
+        eps_local = epsilon(ceiling((nx-1)/2.0d0), ceiling((ny-1)/2.0d0), z0_indx)
         CALL Poisson_epsilon_no_charge(potential_new, -density, epsilon, alfa, nx, ny, nz_3d, dx, dz_3d, tol, MAX_ITER)
         CALL WRITE_POTENTIAL_2D_XY_SLICE(potential_new, nx, ny, nz_3d, dx, dz_3d, z0_indx, './data/potential_new_epsilon_z0.dat')
         CALL WRITE_POTENTIAL_2D_XZ_SLICE(potential_new, nx, ny, nz_3d, dx, dz_3d, ceiling((ny-1)/2.0d0), &
@@ -110,9 +112,10 @@ PROGRAM MAIN
         './data/potential_diff_y0.dat')
         CALL WRITE_POTENTIAL_2D_YZ_SLICE(potential, nx, ny, nz_3d, dx, dz_3d, ceiling((nx-1)/2.0d0), &
         './data/potential_diff_x0.dat')
-        
+        density_old = density
         CALL IMAGINARY_TIME(potential, Nx, Ny, Nz_3d, dx, dz_3d, dt, MAX_TIME, m1, m2, init_psi, final_psi, energy, tol)
         CALL GET_DENSITY(density, final_psi, nx, ny, nz_3d)
+        density = beta * density + (1.0d0 - beta) * density_old
         CALL WRITE_DENSITY_2D_YZ(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_yz.dat')
         CALL WRITE_DENSITY_2D_XZ(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_xz.dat')
         CALL WRITE_DENSITY_2D_XY(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_xy.dat')
@@ -160,5 +163,6 @@ PROGRAM MAIN
     DEALLOCATE(density)
     DEALLOCATE(init_psi)
     DEALLOCATE(final_psi)
+    DEALLOCATE(density_old)
 
 END PROGRAM MAIN

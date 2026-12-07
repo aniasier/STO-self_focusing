@@ -7,9 +7,9 @@ OBJ_DIR = obj
 MOD_DIR = mod
 
 # Your specific flags
-FFLAGS = -O3 -g -fbacktrace -fmax-stack-var-size=32768 -m64 \
-         -ffree-line-length-none -fdefault-real-8 -fdefault-double-8 \
-         -std=legacy -Wfatal-errors -ffpe-summary=none -fopenmp -ffree-form -fpic
+FFLAGS = -Ofast -m64 -ffixed-line-length-none -fdefault-real-8 \
+         -fdefault-double-8 -std=legacy -Wfatal-errors \
+         -ffpe-summary=none -fopenmp -ffree-form -fpic
 
 INCLUDES = -I$(MKLROOT)/include
 

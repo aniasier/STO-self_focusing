@@ -71,7 +71,8 @@ PROGRAM MAIN
     CALL WRITE_DENSITY_CROSS_SECTION_X(density, Nx, Ny, Nz_3d, dx, z0_indx, './data/density_init_crossection_x.dat')
     CALL WRITE_DENSITY_CROSS_SECTION_Y(density, Nx, Ny, Nz_3d, dx, z0_indx, './data/density_init_crossection_y.dat')
     ! stage 2: dielectric
-    CALL Poisson(potential_temp, -density, 100.0d0, alfa, Nx, Ny, Nz_3d, dx, dz_3d, tol, MAX_ITER)
+    density = -density
+    CALL Poisson(potential_temp, density, 100.0d0, alfa, Nx, Ny, Nz_3d, dx, dz_3d, tol, MAX_ITER)
     CALL WRITE_POTENTIAL_2D_XY_SLICE(potential_temp, Nx, Ny, Nz_3D, dx, dz_3D, z0_indx, './data/potential_temp.dat')
     CALL INTERPOLATE_1D(electric_field, Nz_1d, dz_1d, electric_field_temp, Nz_3D, dz_3D)
     CALL UPDATE_EPSILON_3D(potential_temp, electric_field_temp, eps_0, Nx, Ny, Nz_3d, dx, dz_3d, epsilon, 1.0d0)
@@ -84,7 +85,7 @@ PROGRAM MAIN
         potential_new(:,:,:)  = 0.0d0
         potential_eps0(:,:,:) = 0.0d0
         eps_local = epsilon(ceiling((nx-1)/2.0d0), ceiling((ny-1)/2.0d0), z0_indx)
-        CALL Poisson_epsilon_no_charge(potential_new, -density, epsilon, alfa, nx, ny, nz_3d, dx, dz_3d, tol, MAX_ITER)
+        CALL Poisson_epsilon_no_charge(potential_new, density, epsilon, alfa, nx, ny, nz_3d, dx, dz_3d, tol, MAX_ITER)
         CALL WRITE_POTENTIAL_2D_XY_SLICE(potential_new, nx, ny, nz_3d, dx, dz_3d, z0_indx, './data/potential_new_epsilon_z0.dat')
         CALL WRITE_POTENTIAL_2D_XZ_SLICE(potential_new, nx, ny, nz_3d, dx, dz_3d, ceiling((ny-1)/2.0d0), &
         './data/potential_new_epsilon_y0.dat')
@@ -92,7 +93,7 @@ PROGRAM MAIN
         './data/potential_new_epsilon_x0.dat') 
         ! stage 4: poisson with epsilon NOT changing
         potential_eps0(:,:,:) = 0.0d0
-        CALL Poisson(potential_eps0, -density, eps_local, alfa, Nx, Ny, Nz_3d, dx, dz_3d, tol, MAX_ITER)
+        CALL Poisson(potential_eps0, density, eps_local, alfa, Nx, Ny, Nz_3d, dx, dz_3d, tol, MAX_ITER)
         CALL WRITE_POTENTIAL_2D_XY_SLICE(potential_eps0, nx, ny, nz_3d, dx, dz_3d, z0_indx, './data/potential_no_epsilon_z0.dat')
         CALL WRITE_POTENTIAL_2D_XZ_SLICE(potential_eps0, nx, ny, nz_3d, dx, dz_3d, ceiling((ny-1)/2.0d0), &
         './data/potential_no_epsilon_y0.dat')
@@ -115,6 +116,7 @@ PROGRAM MAIN
         density_old = density
         CALL IMAGINARY_TIME(potential, Nx, Ny, Nz_3d, dx, dz_3d, dt, MAX_TIME, m1, m2, init_psi, final_psi, energy, tol)
         CALL GET_DENSITY(density, final_psi, nx, ny, nz_3d)
+        density = -density
         density = beta * density + (1.0d0 - beta) * density_old
         CALL WRITE_DENSITY_2D_YZ(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_yz.dat')
         CALL WRITE_DENSITY_2D_XZ(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_xz.dat')

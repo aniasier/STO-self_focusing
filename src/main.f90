@@ -166,5 +166,6 @@ PROGRAM MAIN
     DEALLOCATE(init_psi)
     DEALLOCATE(final_psi)
     DEALLOCATE(density_old)
+    DEALLOCATE(potential_temp)
 
 END PROGRAM MAIN

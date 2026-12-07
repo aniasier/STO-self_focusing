@@ -7,9 +7,9 @@ OBJ_DIR = obj
 MOD_DIR = mod
 
 # Your specific flags
-FFLAGS = -Ofast -m64 -ffixed-line-length-none -fdefault-real-8 \
-         -fdefault-double-8 -std=legacy -Wfatal-errors \
-         -ffpe-summary=none -fopenmp -ffree-form -fpic
+FFLAGS = -O3 -g -fbacktrace -fmax-stack-var-size=32768 -m64 \
+         -ffree-line-length-none -fdefault-real-8 -fdefault-double-8 \
+         -std=legacy -Wfatal-errors -ffpe-summary=none -fopenmp -ffree-form -fpic
 
 INCLUDES = -I$(MKLROOT)/include
 
@@ -75,8 +75,8 @@ $(OBJ_DIR)/poisson_solver.o: $(SRC_DIR)/poisson_solver.f90 $(OBJ_DIR)/constants.
 $(OBJ_DIR)/main.o: $(SRC_DIR)/main.f90 $(OBJ_DIR)/constants.o $(OBJ_DIR)/indata.o $(OBJ_DIR)/dielectric.o $(OBJ_DIR)/poisson_solver.o $(OBJ_DIR)/utils.o $(OBJ_DIR)/writers.o $(OBJ_DIR)/schrodinger.o
 	$(FC) $(FFLAGS) $(INCLUDES) -J$(MOD_DIR) -I$(MOD_DIR) -c $< -o $@
 
-DEBUG_FLAGS = -O0 -g -cpp -DDEBUG \
-              -m64 -ffixed-line-length-none \
+DEBUG_FLAGS = -O0 -g -fcheck=all -fbacktrace -ffree-line-length-none \
+              -cpp -DDEBUG -m64 \
               -fdefault-real-8 -fdefault-double-8 \
               -std=legacy -Wfatal-errors \
               -ffpe-summary=none -fopenmp -ffree-form -fpic

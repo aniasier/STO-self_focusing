@@ -24,7 +24,7 @@ PROGRAM MAIN
     REAL*8, ALLOCATABLE :: final_psi(:,:,:)
     REAL*8 :: x0, y0, z0 ! gauss centering
     INTEGER*4 :: i, j, k, iter
-    REAL*8 :: beta
+    REAL*8 :: beta, ipr
     REAL*8 :: energy, energy_old, eps_local
     CHARACTER(LEN=50) :: filename
     integer :: clock_start, clock_end, clock_rate
@@ -122,6 +122,8 @@ PROGRAM MAIN
 
         PRINT *, "DEBUG iter:", iter, "Integral of density:", sum(density)*dx*dx*dz_3d
         PRINT *, "DEBUG iter:", iter, "Max density:", maxval(density)
+        CALL GET_IPR(ipr, final_psi, Nx, Ny, Nz_3D, dx, dz_3D)
+        PRINT*, "IPR: ", ipr
         CALL UPDATE_EPSILON_3D(potential_new, electric_field_temp, eps_0, Nx, Ny, Nz_3d, dx, dz_3d, epsilon, 0.3d0)
         CALL WRITE_FUNCTION(epsilon(1,1,:), nz_3d, dz_3d, './data/epsilon_check_3d_start_iter.dat')
         CALL WRITE_FUNCTION(epsilon(ceiling((nx-1)/2.0d0),ceiling((ny-1)/2.0d0),:), nz_3d, dz_3d, &

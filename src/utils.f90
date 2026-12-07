@@ -290,4 +290,17 @@ MODULE UTILS
 
 END SUBROUTINE GET_ELECTRON_POTENTIAL_Z
 
+
+SUBROUTINE GET_IPR(ipr, psi, Nx, Ny, Nz, dx, dz)
+        IMPLICIT NONE
+        INTEGER*4, INTENT(IN) ::Nx, Ny, Nz
+        REAL*8, INTENT(IN) :: psi(Nx, Ny, Nz)
+        REAL*8, INTENT(IN) :: dx, dz
+        REAL*8, INTENT(OUT) ::ipr
+        REAL*8 :: norm_sq
+
+        norm_sq = sum(abs(psi)**2) * dx * dx * dz
+        ipr = (sum(abs(psi)**4) * dx * dx * dz) / (norm_sq**2)
+
+    END SUBROUTINE GET_IPR
 END MODULE UTILS

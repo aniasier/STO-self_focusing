@@ -8,23 +8,13 @@ def main():
     nml_name1 = "physical_parameters"
     nml_name2 = "calculation_parameters"
 
-    Bz = [1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0, 11.0, 12.0]
-    for b in Bz:
-        runner.run_slurm_param_value([(nml_name1, "sigma", b)], runsDir="STO-self_focusing/nov/mixing", machine="default")
-    # runner.run_slurm_param_value([(nml_name1, "m1", 1.0)], runsDir="STO-self_focusing/epsilon-tests-local/m08", machine="default")
-    # runner.run_slurm_param_value([(nml_name1, "m1", 9.0)], runsDir="STO-self_focusing/epsilon-tests-local/m08", machine="default")
-    # runner.run_slurm_param_value([(nml_name1, "m1", 8.0)], runsDir="STO-self_focusing/epsilon-tests-local/m08", machine="default")
-    # runner.run_slurm_param_value([(nml_name1, "m1", 7.0)], runsDir="STO-self_focusing/epsilon-tests-local/m08", machine="default")
-    # runner.run_slurm_param_value([(nml_name1, "m1", 6.0)], runsDir="STO-self_focusing/epsilon-tests-local/m08", machine="default")
-    # runner.run_slurm_param_value([(nml_name1, "m1", 5.0)], runsDir="STO-self_focusing/epsilon-tests-local/m08", machine="default")
-    # runner.run_slurm_param_value([(nml_name1, "m1", 4.0)], runsDir="STO-self_focusing/epsilon-tests-local/m08", machine="default")
-    # runner.run_slurm_param_value([(nml_name1, "m1", 3.0)], runsDir="STO-self_focusing/epsilon-tests-local/m08", machine="default")
-    # runner.run_slurm_param_value([(nml_name1, "m1", 2.0)], runsDir="STO-self_focusing/epsilon-tests-local/m08", machine="default")
-    # runner.run_slurm_param_value([(nml_name1, "m1", 10.0)], runsDir="STO-self_focusing/epsilon-tests-local/m08", machine="default")
-#     runner.run_slurm_param_value([(nml_name1, "sigma", 15.0)], runsDir="STO-self_focusing/epsilon-changing-newtest/n0-m08", machine="default")
-#     runner.run_slurm_param_value([(nml_name1, "sigma", 14.0)], runsDir="STO-self_focusing/epsilon-changing-newtest/n0-m08", machine="default")
-#     runner.run_slurm_param_value([(nml_name1, "sigma", 13.0)], runsDir="STO-self_focusing/epsilon-changing-newtest/n0-m08", machine="default")
-#     runner.run_slurm_param_value([(nml_name1, "sigma", 12.0)], runsDir="STO-self_focusing/epsilon-changing-newtest/n0-m08", machine="default")
-#     runner.run_slurm_param_value([(nml_name1, "sigma", 11.0)], runsDir="STO-self_focusing/epsilon-changing-newtest/n0-m08", machine="default")
+    # Bz = [1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0, 11.0, 12.0]
+    # for b in Bz:
+    #     runner.run_slurm_param_value([(nml_name1, "sigma", b)], runsDir="STO-self_focusing/nov/mixing", machine="default")
+    runner.run_slurm_param_value([(nml_name2, "tol", 1.0e-9)], runsDir="STO-self_focusing/dec/conv_tests", machine="default")
+    runner.run_slurm_param_value([(nml_name2, "tol", 1.0e-10)], runsDir="STO-self_focusing/dec/conv_tests", machine="default")
+    runner.run_slurm_param_value([(nml_name2, "tol", 1.0e-11)], runsDir="STO-self_focusing/dec/conv_tests", machine="default")
+    runner.run_slurm_param_value([(nml_name2, "tol", 1.0e-12)], runsDir="STO-self_focusing/dec/conv_tests", machine="default")
+   
 if __name__ == "__main__":
     main()

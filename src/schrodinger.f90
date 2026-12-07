@@ -105,6 +105,7 @@ MODULE SCHRODINGER
             if (iter == MAX_TIME) then
                 print *, "Warning: Schrodinger solver reached MAX_ITER without convergence. (max error)",&
                  abs(energy-energy_old)/feV2au
+                 STOP
             end if
             energy_old = energy
             psi = psi_new

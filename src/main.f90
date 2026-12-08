@@ -123,7 +123,7 @@ PROGRAM MAIN
         CALL WRITE_DENSITY_2D_XY(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_xy.dat')
 
         PRINT *, "DEBUG iter:", iter, "Integral of density:", sum(density)*dx*dx*dz_3d
-        PRINT *, "DEBUG iter:", iter, "Max density:", maxval(density)
+        PRINT *, "DEBUG iter:", iter, "Max density:", minval(density)
         CALL GET_IPR(ipr, final_psi, Nx, Ny, Nz_3D, dx, dz_3D)
         PRINT*, "IPR: ", ipr
         CALL UPDATE_EPSILON_3D(potential_new, electric_field_temp, eps_0, Nx, Ny, Nz_3d, dx, dz_3d, epsilon, 0.3d0)
@@ -137,6 +137,7 @@ PROGRAM MAIN
             endif
         energy_old = energy
         init_psi=final_psi
+        STOP
     END DO
     CALL WRITE_POTENTIAL_2D_XY_SLICE(potential, nx, ny, nz_3d, dx, dz_3d, z0_indx, './data/potential_final_z0.dat')
     CALL WRITE_POTENTIAL_2D_XZ_SLICE(potential, nx, ny, nz_3d, dx, dz_3d, ceiling((ny-1)/2.0d0), &

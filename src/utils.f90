@@ -168,6 +168,32 @@ MODULE UTILS
 
     END SUBROUTINE ADD_POTENTIAL
 
+
+    SUBROUTINE ADD_HARMONIC_POTENTIAL(omega, m_eff, potential, Nx, Ny, Nz, x0, y0, z0, dx, dz)
+    IMPLICIT NONE
+    REAL*8, INTENT(IN)    :: omega, m_eff
+    REAL*8, INTENT(INOUT) :: potential(Nx, Ny, Nz)
+    INTEGER, INTENT(IN)   :: Nx, Ny, Nz
+    REAL*8, INTENT(IN)    :: x0, y0, z0, dx, dz
+    INTEGER               :: i, j, k
+    REAL*8                :: r2, x, y, z, pref
+
+    pref = 0.5d0 * m_eff * omega**2
+
+    DO k = 1, Nz
+        z = (k - 1) * dz
+        DO j = 1, Ny
+            y = (j - 1) * dx
+            DO i = 1, Nx
+                x = (i - 1) * dx
+                r2 = (x - x0)**2 + (y - y0)**2 + (z - z0)**2
+                potential(i,j,k) = potential(i,j,k) + pref * r2
+            END DO
+        END DO
+    END DO
+
+END SUBROUTINE ADD_HARMONIC_POTENTIAL
+
     SUBROUTINE INTERPOLATE_1D(data_coarse, nz_coarse, dz_coarse, &
                           data_fine,   nz_fine,   dz_fine)
 

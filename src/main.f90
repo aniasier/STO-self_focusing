@@ -137,7 +137,6 @@ PROGRAM MAIN
             endif
         energy_old = energy
         init_psi=final_psi
-        STOP
     END DO
     CALL WRITE_POTENTIAL_2D_XY_SLICE(potential, nx, ny, nz_3d, dx, dz_3d, z0_indx, './data/potential_final_z0.dat')
     CALL WRITE_POTENTIAL_2D_XZ_SLICE(potential, nx, ny, nz_3d, dx, dz_3d, ceiling((ny-1)/2.0d0), &

@@ -69,9 +69,7 @@ MODULE SCHRODINGER
             do k=1,Nz
                 do j=1,Ny
                     do i=1,Nx
-
                     norm = norm + (psi_new(i,j,k))**2
-
                     end do
                 end do
             end do
@@ -208,7 +206,7 @@ MODULE SCHRODINGER
         if (iter == MAX_TIME) then
             print *, "Warning: Schrodinger solver reached MAX_ITER without convergence. (max error)", &
                      abs(energy - energy_old) / feV2au
-            STOP
+            print *, "Total energy (meV): ", energy / feV2au * 1.0d3
         end if
 
         energy_old = energy

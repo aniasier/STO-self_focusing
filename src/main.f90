@@ -114,7 +114,7 @@ PROGRAM MAIN
         CALL WRITE_POTENTIAL_2D_YZ_SLICE(potential, nx, ny, nz_3d, dx, dz_3d, ceiling((nx-1)/2.0d0), &
         './data/potential_diff_x0.dat')
         density_old = density
-        CALL IMAGINARY_TIME(potential, Nx, Ny, Nz_3d, dx, dz_3d, dt, MAX_TIME, m1, m2, init_psi, final_psi, energy, tol)
+        CALL IMAGINARY_TIME_opt(potential, Nx, Ny, Nz_3d, dx, dz_3d, dt, MAX_TIME, m1, m2, init_psi, final_psi, energy, tol)
         CALL GET_DENSITY(density, final_psi, nx, ny, nz_3d)
         density = -density
         density = beta * density + (1.0d0 - beta) * density_old
@@ -130,7 +130,6 @@ PROGRAM MAIN
         CALL WRITE_FUNCTION(epsilon(1,1,:), nz_3d, dz_3d, './data/epsilon_check_3d_start_iter.dat')
         CALL WRITE_FUNCTION(epsilon(ceiling((nx-1)/2.0d0),ceiling((ny-1)/2.0d0),:), nz_3d, dz_3d, &
         './data/epsilon_check_3d_middle_iter.dat')
-    
         if (abs(energy-energy_old) < tol_scf) then
                 print*, "Converged after", iter, "iterations"
                 exit

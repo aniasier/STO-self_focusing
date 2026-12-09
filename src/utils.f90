@@ -125,11 +125,11 @@ MODULE UTILS
 
     END SUBROUTINE GET_CHARGE_TRAPPED3D
 
-    SUBROUTINE GET_INIT_PSI(psi, Nx, Ny, Nz, x0, y0, zstart, Lwell, sigma, dx, dz)
+    SUBROUTINE GET_INIT_PSI(psi, Nx, Ny, Nz, x0, y0, z0, sigma, dx, dz)
         IMPLICIT NONE
         REAL*8, INTENT(OUT) :: psi(Nx, Ny, Nz)
         INTEGER*4, INTENT(IN) :: Nx, Ny, Nz
-        REAL*8, INTENT(IN) :: x0, y0, zstart, Lwell, sigma, dx, dz
+        REAL*8, INTENT(IN) :: x0, y0, z0, sigma, dx, dz
         INTEGER*4 :: i, j, k
         REAL*8 :: x, y, z, val
 
@@ -139,7 +139,7 @@ MODULE UTILS
                     x=(i-1)*dx
                     y=(j-1)*dx
                     z=(k-1)*dz
-                    psi(i,j,k)=initial_psi_v1(x,y,z,x0,y0,zstart, Lwell, sigma)
+                    psi(i,j,k)=initial_psi(x,y,z,x0,y0,z0, sigma)
                 enddo
             enddo
         enddo
@@ -308,5 +308,19 @@ MODULE UTILS
     END DO
 
 END SUBROUTINE GET_ELECTRON_POTENTIAL_Z
+
+
+SUBROUTINE GET_IPR(ipr, psi, Nx, Ny, Nz, dx, dz)
+        IMPLICIT NONE
+        INTEGER*4, INTENT(IN) ::Nx, Ny, Nz
+        REAL*8, INTENT(IN) :: psi(Nx, Ny, Nz)
+        REAL*8, INTENT(IN) :: dx, dz
+        REAL*8, INTENT(OUT) ::ipr
+        REAL*8 :: norm_sq
+
+        norm_sq = sum(abs(psi)**2) * dx * dx * dz
+        ipr = (sum(abs(psi)**4) * dx * dx * dz) / (norm_sq**2)
+
+    END SUBROUTINE GET_IPR
 
 END MODULE UTILS

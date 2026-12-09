@@ -24,8 +24,8 @@ PROGRAM MAIN
     REAL*8, ALLOCATABLE :: final_psi(:,:,:)
     REAL*8, ALLOCATABLE :: density_old(:, :, :)
     REAL*8 :: x0, y0, z0 ! gauss centering
-    INTEGER*4 :: i, j, k, iter
-    REAL*8 :: beta
+    INTEGER*4 :: i, j, k, iter, interface_ind
+    REAL*8 :: beta, ipr
     REAL*8 :: energy, energy_old, eps_local
     CHARACTER(LEN=50) :: filename
     integer :: clock_start, clock_end, clock_rate
@@ -38,7 +38,8 @@ PROGRAM MAIN
     ! thickness=12.0*fnm2au
     CALL GET_INDATA("./data/input.nml")
     k_well_start = 1
-    k_well_end = 100
+    k_well_end = 30
+    interface_ind = 100
     L_well= (k_well_end - k_well_start) * dz_3d
     z_start= (k_well_start - 1) * dz_3d
     z0 = z_start + 0.5d0 * L_well
@@ -67,15 +68,16 @@ PROGRAM MAIN
     y0 = (ny-1)*dx/2.0d0
     z0 = (z0_indx)*dz_3d
     ! stage 1: z direction
-    CALL GET_STEPLIKE_EPSILON(eps_0, eps_sto, k_well_end, nx, ny, nz_3d, epsilon)
-    CALL GET_INIT_PSI(init_psi, Nx, Ny, Nz_3d, x0, y0, z_start, L_well, sigma, dx, dz_3d)
+    CALL GET_STEPLIKE_EPSILON(eps_0, eps_sto, interface_ind, nx, ny, nz_3d, epsilon)
+    CALL GET_INIT_PSI(init_psi, Nx, Ny, Nz_3d, x0, y0, z0, sigma, dx, dz_3d)
     CALL GET_DENSITY(density, init_psi, nx, ny, nz_3d)
     CALL WRITE_DENSITY_2D_XY(density, nx, ny, nz_3d, dx,dz_3d, './data/density_init.dat')
     CALL WRITE_DENSITY_CROSS_SECTION(density, Nx, Ny, Nz_3d, dz_3d, './data/density_init_crossection_z.dat')
     CALL WRITE_DENSITY_CROSS_SECTION_X(density, Nx, Ny, Nz_3d, dx, z0_indx, './data/density_init_crossection_x.dat')
     CALL WRITE_DENSITY_CROSS_SECTION_Y(density, Nx, Ny, Nz_3d, dx, z0_indx, './data/density_init_crossection_y.dat')
     ! stage 2: dielectric
-    CALL Poisson(potential_temp, -density, 100.0d0, alfa, Nx, Ny, Nz_3d, dx, dz_3d, tol, MAX_ITER)
+    density = -density
+    CALL Poisson(potential_temp, density, 100.0d0, alfa, Nx, Ny, Nz_3d, dx, dz_3d, tol, MAX_ITER)
     CALL WRITE_POTENTIAL_2D_XY_SLICE(potential_temp, Nx, Ny, Nz_3D, dx, dz_3D, z0_indx, './data/potential_temp_z0.dat')
     CALL WRITE_POTENTIAL_2D_XZ_SLICE(potential_temp, nx, ny, nz_3d, dx, dz_3d, ceiling((ny-1)/2.0d0), &
         './data/potential_temp_y0.dat')
@@ -88,7 +90,7 @@ PROGRAM MAIN
     DO iter = 1, MAX_ITER_SCF
         potential_new(:,:,:)  = 0.0d0
         potential_eps0(:,:,:) = 0.0d0
-        CALL Poisson_epsilon_no_charge(potential_new, -density, epsilon, alfa, nx, ny, nz_3d, dx, dz_3d, tol, MAX_ITER)
+        CALL Poisson_epsilon_no_charge(potential_new, density, epsilon, alfa, nx, ny, nz_3d, dx, dz_3d, tol, MAX_ITER)
         CALL WRITE_POTENTIAL_2D_XY_SLICE(potential_new, nx, ny, nz_3d, dx, dz_3d, z0_indx, './data/potential_new_epsilon_z0.dat')
         CALL WRITE_POTENTIAL_2D_XZ_SLICE(potential_new, nx, ny, nz_3d, dx, dz_3d, ceiling((ny-1)/2.0d0), &
         './data/potential_new_epsilon_y0.dat')
@@ -96,7 +98,7 @@ PROGRAM MAIN
         './data/potential_new_epsilon_x0.dat') 
         ! stage 4: poisson with epsilon NOT changing
         potential_eps0(:,:,:) = 0.0d0
-        CALL Poisson(potential_eps0, -density, eps_local, alfa, Nx, Ny, Nz_3d, dx, dz_3d, tol, MAX_ITER)
+        CALL Poisson(potential_eps0, density, eps_local, alfa, Nx, Ny, Nz_3d, dx, dz_3d, tol, MAX_ITER)
         CALL WRITE_POTENTIAL_2D_XY_SLICE(potential_eps0, nx, ny, nz_3d, dx, dz_3d, z0_indx, './data/potential_no_epsilon_z0.dat')
         CALL WRITE_POTENTIAL_2D_XZ_SLICE(potential_eps0, nx, ny, nz_3d, dx, dz_3d, ceiling((ny-1)/2.0d0), &
         './data/potential_no_epsilon_y0.dat')
@@ -118,9 +120,10 @@ PROGRAM MAIN
         './data/potential_diff_x0.dat')
         density_old = density
         
-        CALL IMAGINARY_TIME(potential, Nx, Ny, Nz_3d, dx, dz_3d, dt, MAX_TIME, m1, m2, init_psi, final_psi, energy,&
+        CALL IMAGINARY_TIME_opt(-potential, Nx, Ny, Nz_3d, dx, dz_3d, dt, MAX_TIME, m1, m2, init_psi, final_psi, energy,&
          tol, k_well_end)
         CALL GET_DENSITY(density, final_psi, nx, ny, nz_3d)
+        density = -density
         density = beta * density + (1.0d0 - beta) * density_old
         CALL WRITE_DENSITY_2D_YZ(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_yz.dat')
         CALL WRITE_DENSITY_2D_XZ(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_xz.dat')
@@ -128,6 +131,8 @@ PROGRAM MAIN
 
         PRINT *, "DEBUG iter:", iter, "Integral of density:", sum(density)*dx*dx*dz_3d
         PRINT *, "DEBUG iter:", iter, "Max density:", maxval(density)
+        CALL GET_IPR(ipr, final_psi, Nx, Ny, Nz_3D, dx, dz_3D)
+        PRINT*, "IPR: ", ipr
         if (abs(energy-energy_old) < tol_scf) then
                 print*, "Converged after", iter, "iterations"
                 exit

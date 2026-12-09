@@ -103,7 +103,7 @@ PROGRAM MAIN
         DO k=1, Nz_3d
             DO j=1, Ny
                 DO i=1, Nx
-                    potential(i,j,k)=(potential_new(i,j,k)-potential_eps0(i,j,k))!+potential_z_3d(k)
+                    potential(i,j,k)=(-(potential_new(i,j,k)-potential_eps0(i,j,k)))
                 END DO
             END DO
         END DO
@@ -113,6 +113,14 @@ PROGRAM MAIN
         './data/potential_diff_y0.dat')
         CALL WRITE_POTENTIAL_2D_YZ_SLICE(potential, nx, ny, nz_3d, dx, dz_3d, ceiling((nx-1)/2.0d0), &
         './data/potential_diff_x0.dat')
+        DO k=1, Nz_3d
+            DO j=1, Ny
+                DO i=1, Nx
+                    potential(i,j,k)=-((potential_new(i,j,k)-potential_eps0(i,j,k)))+potential_z_3d(k)
+                END DO
+            END DO
+        END DO
+
         density_old = density
         CALL IMAGINARY_TIME_opt(potential, Nx, Ny, Nz_3d, dx, dz_3d, dt, MAX_TIME, m1, m2, init_psi, final_psi, energy, tol)
         CALL GET_DENSITY(density, final_psi, nx, ny, nz_3d)

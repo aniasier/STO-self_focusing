@@ -31,7 +31,7 @@ PROGRAM MAIN
     integer :: clock_start, clock_end, clock_rate
     real*8 :: elapsed_time
     call system_clock(clock_start, clock_rate)
-    beta = 0.5d0
+    beta = 0.3d0
     eps_0=100 ! <- do wzoru na permittivity wyraz wolny
     eps_sto = 25000
     
@@ -108,7 +108,7 @@ PROGRAM MAIN
         DO k=1, Nz_3d
             DO j=1, Ny
                 DO i=1, Nx
-                    potential(i,j,k)=(potential_new(i,j,k)-potential_eps0(i,j,k))
+                    potential(i,j,k)=-(potential_new(i,j,k)-potential_eps0(i,j,k))
                 END DO
             END DO
         END DO
@@ -120,7 +120,7 @@ PROGRAM MAIN
         './data/potential_diff_x0.dat')
         density_old = density
         
-        CALL IMAGINARY_TIME_opt(-potential, Nx, Ny, Nz_3d, dx, dz_3d, dt, MAX_TIME, m1, m2, init_psi, final_psi, energy,&
+        CALL IMAGINARY_TIME_opt(potential, Nx, Ny, Nz_3d, dx, dz_3d, dt, MAX_TIME, m1, m2, init_psi, final_psi, energy,&
          tol, k_well_end)
         CALL GET_DENSITY(density, final_psi, nx, ny, nz_3d)
         density = -density
@@ -130,7 +130,7 @@ PROGRAM MAIN
         CALL WRITE_DENSITY_2D_XY(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_xy.dat')
 
         PRINT *, "DEBUG iter:", iter, "Integral of density:", sum(density)*dx*dx*dz_3d
-        PRINT *, "DEBUG iter:", iter, "Max density:", maxval(density)
+        PRINT *, "DEBUG iter:", iter, "Max density:", maxval(abs(density))
         CALL GET_IPR(ipr, final_psi, Nx, Ny, Nz_3D, dx, dz_3D)
         PRINT*, "IPR: ", ipr
         if (abs(energy-energy_old) < tol_scf) then

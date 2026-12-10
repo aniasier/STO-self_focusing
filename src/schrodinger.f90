@@ -198,7 +198,7 @@ MODULE SCHRODINGER
         END DO
         !$omp end parallel do
 
-        if (abs((energy - energy_old) / feV2au) < tol) then
+        if ((iter > 5000 .AND. abs((energy - energy_old) / feV2au) < tol)) then
             print *, "Schrodinger converged after", iter, "iterations"
             print *, "Total energy (meV): ", energy / feV2au * 1.0d3
             exit

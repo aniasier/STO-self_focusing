@@ -22,6 +22,7 @@ PROGRAM MAIN
     REAL*8, ALLOCATABLE :: density_old(:, :, :)
     REAL*8, ALLOCATABLE :: init_psi(:,:,:)
     REAL*8, ALLOCATABLE :: final_psi(:,:,:)
+    REAL*8, ALLOCATABLE :: rho_img(:, :, :)
     REAL*8 :: x0, y0, z0 ! gauss centering
     INTEGER*4 :: i, j, k, iter
     REAL*8 :: beta, ipr
@@ -50,14 +51,17 @@ PROGRAM MAIN
     ALLOCATE(init_psi(nx, ny, nz_3d))
     ALLOCATE(final_psi(nx, ny, nz_3d))
     ALLOCATE(density_old(nx, ny,nz_3d))
+    ALLOCATE(rho_img(nx, ny,nz_3d))
     
     potential_eps0(:,:,:) =0.0d0
     potential_temp(:,:,:) =0.0d0
     potential_new(:,:,:) =0.0d0
     potential(:,:,:) =0.0d0
+    rho_img(:, :, :) = 0.0d0
+    epsilon(:,:,:) = eps_0
 
-    x0 = (nx-1)*dx/2.0d0
-    y0 = (ny-1)*dx/2.0d0
+    x0 = (nx-2)*dx/2.0d0
+    y0 = (ny-3)*dx/2.0d0
     z0 = (z0_indx)*dz_3d
     ! stage 1: z direction
     CALL POISSON_ZDIRECTION_INIT(n0_trapped, L_trapped, eps_0, nz_1d, dz_1d, charge_trapped, electric_field, potential_z)
@@ -99,6 +103,9 @@ PROGRAM MAIN
         './data/potential_no_epsilon_y0.dat')
         CALL WRITE_POTENTIAL_2D_YZ_SLICE(potential_eps0, nx, ny, nz_3d, dx, dz_3d, ceiling((nx-1)/2.0d0), &
         './data/potential_no_epsilon_x0.dat')
+
+        CALL GET_IMAGE_CHARGE(rho_img, potential_new, potential_eps0, Nx, Ny, Nz_3d, dx, dz_3d)
+        CALL WRITE_DENSITY_2D_XZ(rho_img, Nx, Ny, Nz_3d, dx, dz_3d, './data/image_charge_xz.dat')
         
         DO k=1, Nz_3d
             DO j=1, Ny
@@ -122,6 +129,7 @@ PROGRAM MAIN
         END DO
 
         density_old = density
+        potential = 0.0d0
         CALL IMAGINARY_TIME_opt(potential, Nx, Ny, Nz_3d, dx, dz_3d, dt, MAX_TIME, m1, m2, init_psi, final_psi, energy, tol)
         CALL GET_DENSITY(density, final_psi, nx, ny, nz_3d)
         density = -density
@@ -144,6 +152,7 @@ PROGRAM MAIN
             endif
         energy_old = energy
         init_psi=final_psi
+        STOP
     END DO
     CALL WRITE_POTENTIAL_2D_XY_SLICE(potential, nx, ny, nz_3d, dx, dz_3d, z0_indx, './data/potential_final_z0.dat')
     CALL WRITE_POTENTIAL_2D_XZ_SLICE(potential, nx, ny, nz_3d, dx, dz_3d, ceiling((ny-1)/2.0d0), &
@@ -176,5 +185,6 @@ PROGRAM MAIN
     DEALLOCATE(final_psi)
     DEALLOCATE(density_old)
     DEALLOCATE(potential_temp)
+    DEALLOCATE(rho_img)
 
 END PROGRAM MAIN

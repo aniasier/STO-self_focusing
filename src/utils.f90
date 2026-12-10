@@ -329,4 +329,42 @@ SUBROUTINE GET_IPR(ipr, psi, Nx, Ny, Nz, dx, dz)
         ipr = (sum(abs(psi)**4) * dx * dx * dz) / (norm_sq**2)
 
     END SUBROUTINE GET_IPR
+
+
+SUBROUTINE GET_IMAGE_CHARGE(rho_img, phi_tot, phi_eps0, Nx, Ny, Nz, dx, dz)
+    USE CONSTANTS, ONLY: epsilon0
+    IMPLICIT NONE
+    INTEGER, INTENT(IN)  :: Nx, Ny, Nz
+    REAL*8,  INTENT(IN)  :: phi_tot(Nx, Ny, Nz), phi_eps0(Nx, Ny, Nz)
+    REAL*8,  INTENT(IN)  :: dx, dz
+    REAL*8,  INTENT(OUT) :: rho_img(Nx, Ny, Nz)
+
+    INTEGER :: i, j, k
+    REAL*8  :: dphi_c, dphi_ip, dphi_im, dphi_jp, dphi_jm, dphi_kp, dphi_km
+    REAL*8  :: laplacian, inv_dx2, inv_dz2
+
+    inv_dx2 = 1.0d0 / (dx * dx)
+    inv_dz2 = 1.0d0 / (dz * dz)
+    rho_img(:, :, :) = 0.0d0
+
+    DO k = 2, Nz - 1
+        DO j = 2, Ny - 1
+            DO i = 2, Nx - 1
+                dphi_c  = phi_tot(i,   j,   k)   - phi_eps0(i,   j,   k)
+                dphi_ip = phi_tot(i+1, j,   k)   - phi_eps0(i+1, j,   k)
+                dphi_im = phi_tot(i-1, j,   k)   - phi_eps0(i-1, j,   k)
+                dphi_jp = phi_tot(i,   j+1, k)   - phi_eps0(i,   j+1, k)
+                dphi_jm = phi_tot(i,   j-1, k)   - phi_eps0(i,   j-1, k)
+                dphi_kp = phi_tot(i,   j,   k+1) - phi_eps0(i,   j,   k+1)
+                dphi_km = phi_tot(i,   j,   k-1) - phi_eps0(i,   j,   k-1)
+
+                laplacian = (dphi_ip + dphi_im + dphi_jp + dphi_jm - 4.0d0 * dphi_c) * inv_dx2 &
+                          + (dphi_kp + dphi_km - 2.0d0 * dphi_c) * inv_dz2
+
+                rho_img(i, j, k) = -epsilon0 * laplacian
+            END DO
+        END DO
+    END DO
+END SUBROUTINE GET_IMAGE_CHARGE
+
 END MODULE UTILS

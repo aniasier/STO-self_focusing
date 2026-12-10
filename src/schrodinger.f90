@@ -132,6 +132,8 @@ MODULE SCHRODINGER
 
     print *, "Potential max (Ha):", maxval(potential)
     print *, "Potential min (Ha):", minval(potential)
+    PRINT *, "Analytical E1 [meV]:", (pi**2 / (2.0d0 * m1)) * &
+        (1.0d0 / ((Nx - 1)*dx)**2 + 1.0d0 / ((Ny - 1)*dx)**2 + 1.0d0 / ((Nz - 1)*dz)**2) / feV2au * 1.0d3
 
     if (dt > m1 / (2.0d0 * (2.0d0/dx**2 + 1.0d0/dz**2))) then
         print *, "WARNING: dt too large, will blow up"

@@ -38,8 +38,8 @@ PROGRAM MAIN
     ! thickness=12.0*fnm2au
     CALL GET_INDATA("./data/input.nml")
     k_well_start = 1
-    k_well_end = 30
-    interface_ind = 100
+    k_well_end = 50
+    interface_ind = 70
     L_well= (k_well_end - k_well_start) * dz_3d
     z_start= (k_well_start - 1) * dz_3d
     z0 = z_start + 0.5d0 * L_well
@@ -66,7 +66,7 @@ PROGRAM MAIN
 
     x0 = (nx-1)*dx/2.0d0
     y0 = (ny-1)*dx/2.0d0
-    z0 = (z0_indx)*dz_3d
+    ! z0 = (z0_indx)*dz_3d
     ! stage 1: z direction
     CALL GET_STEPLIKE_EPSILON(eps_0, eps_sto, interface_ind, nx, ny, nz_3d, epsilon)
     CALL GET_INIT_PSI(init_psi, Nx, Ny, Nz_3d, x0, y0, z0, sigma, dx, dz_3d)
@@ -133,7 +133,7 @@ PROGRAM MAIN
         PRINT *, "DEBUG iter:", iter, "Max density:", maxval(abs(density))
         CALL GET_IPR(ipr, final_psi, Nx, Ny, Nz_3D, dx, dz_3D)
         PRINT*, "IPR: ", ipr
-        if (abs(energy-energy_old) < tol_scf) then
+        if (abs((energy-energy_old) /feV2au)< tol_scf) then
                 print*, "Converged after", iter, "iterations"
                 exit
             endif

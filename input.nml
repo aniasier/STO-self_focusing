@@ -6,10 +6,10 @@
     dx = 1.0
     dz_1d = 0.02
     dz_3d = 0.5
-    z0_indx = 50
+    z0_indx = 60
     max_iter = 100000
     max_iter_scf = 40
-    tol = 1e-10
+    tol = 1e-09
     tol_scf = 1e-07
     alfa = 0.5
     dt = 1e-08
@@ -22,7 +22,9 @@
     m1 = 0.7
     m2 = 3.5
     norbital = 1
-    sigma = 5.0
+    sigma = 2.0
+    k_well_end = 30
+    interface_ind = 50
 /
 
 

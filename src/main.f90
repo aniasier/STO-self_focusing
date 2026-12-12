@@ -8,7 +8,7 @@ PROGRAM MAIN
     USE SCHRODINGER
     IMPLICIT NONE
     REAL*8 :: eps_0, eps_sto, L_well, z_start
-    INTEGER*4 :: k_well_start, k_well_end
+    INTEGER*4 :: k_well_start
     REAL*8, ALLOCATABLE :: charge_trapped(:)
     REAL*8, ALLOCATABLE :: potential_z(:) ! potential calculated on the dense grid for epsilon calculation
     REAL*8, ALLOCATABLE :: potential_z_3d(:) ! interpolates on the coarse grid
@@ -24,22 +24,23 @@ PROGRAM MAIN
     REAL*8, ALLOCATABLE :: final_psi(:,:,:)
     REAL*8, ALLOCATABLE :: density_old(:, :, :)
     REAL*8 :: x0, y0, z0 ! gauss centering
-    INTEGER*4 :: i, j, k, iter, interface_ind
+    INTEGER*4 :: i, j, k, iter
     REAL*8 :: beta, ipr
     REAL*8 :: energy, energy_old, eps_local
     CHARACTER(LEN=50) :: filename
+    REAL*8 :: ipr_old
+    REAL*8 :: delta_rho, delta_ipr, delta_E_eV
+    REAL*8 :: tol_rho, tol_ipr
     integer :: clock_start, clock_end, clock_rate
     real*8 :: elapsed_time
     call system_clock(clock_start, clock_rate)
-    beta = 0.3d0
+    beta = 0.4d0
     eps_0=100 ! <- do wzoru na permittivity wyraz wolny
     eps_sto = 25000
     
     ! thickness=12.0*fnm2au
     CALL GET_INDATA("./data/input.nml")
     k_well_start = 1
-    k_well_end = 50
-    interface_ind = 70
     L_well= (k_well_end - k_well_start) * dz_3d
     z_start= (k_well_start - 1) * dz_3d
     z0 = z_start + 0.5d0 * L_well
@@ -86,6 +87,7 @@ PROGRAM MAIN
     ! stage 3: poisson in 3d with changing dielectric function
     energy_old = 1.d99
     eps_local = eps_0
+    CALL GET_IPR(ipr_old, init_psi, Nx, Ny, Nz_3d, dx, dz_3d)
     
     DO iter = 1, MAX_ITER_SCF
         potential_new(:,:,:)  = 0.0d0
@@ -124,21 +126,34 @@ PROGRAM MAIN
          tol, k_well_end)
         CALL GET_DENSITY(density, final_psi, nx, ny, nz_3d)
         density = -density
+        delta_rho = sum(abs(density - density_old)) * dx * dx * dz_3d
         density = beta * density + (1.0d0 - beta) * density_old
         CALL WRITE_DENSITY_2D_YZ(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_yz.dat')
         CALL WRITE_DENSITY_2D_XZ(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_xz.dat')
         CALL WRITE_DENSITY_2D_XY(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_xy.dat')
+        delta_E_eV = abs(energy - energy_old) / feV2au
 
         PRINT *, "DEBUG iter:", iter, "Integral of density:", sum(density)*dx*dx*dz_3d
         PRINT *, "DEBUG iter:", iter, "Max density:", maxval(abs(density))
         CALL GET_IPR(ipr, final_psi, Nx, Ny, Nz_3D, dx, dz_3D)
+        delta_ipr = abs(ipr - ipr_old) / max(ipr, 1.0d-30)
+
         PRINT*, "IPR: ", ipr
-        if (abs((energy-energy_old) /feV2au)< tol_scf) then
-                print*, "Converged after", iter, "iterations"
-                exit
-            endif
+        if (iter > 1 .and. &
+            delta_rho  < tol_rho .and. &
+            delta_ipr  < tol_ipr .and. &
+            delta_E_eV < tol_scf) then
+            print *, "SCF converged after", iter, "iterations"
+            exit
+        endif
+
+        if (iter == MAX_ITER_SCF) then
+            print *, "WARNING: SCF reached MAX_ITER_SCF without full convergence!"
+        endif
+
         energy_old = energy
-        init_psi=final_psi
+        ipr_old    = ipr
+        init_psi   = final_psi
     END DO
     CALL WRITE_POTENTIAL_2D_XY_SLICE(potential, nx, ny, nz_3d, dx, dz_3d, z0_indx, './data/potential_final_z0.dat')
     CALL WRITE_POTENTIAL_2D_XZ_SLICE(potential, nx, ny, nz_3d, dx, dz_3d, ceiling((ny-1)/2.0d0), &

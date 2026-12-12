@@ -26,6 +26,8 @@ MODULE INDATA
     REAL*8 :: m2
     INTEGER*4 :: norbital
     REAL*8 :: sigma ! size fo the initial gaussian
+    INTEGER*4 :: k_well_end
+    INTEGER*4 :: interface_ind
 
     NAMELIST /calculation_parameters/             &
        &  Nx,                                     &
@@ -50,7 +52,9 @@ MODULE INDATA
     &  m1,                                       &
     &  m2,                                       &
     &  norbital,                                 &
-    &  sigma
+    &  sigma,                                    &
+    &  k_well_end,                               &
+    &  interface_ind
 
 
     CONTAINS
@@ -85,6 +89,8 @@ MODULE INDATA
         m2 = 0.0
         norbital = 0
         sigma = 0.0
+        k_well_end = 0
+        interface_ind = 0
 
         READ (33, NML=calculation_parameters)
         dx = dx * fnm2au

@@ -11,7 +11,7 @@ class RunnerConfig:
                 """\
                 #!/bin/bash
                 ##### Amount of cores per task
-                #SBATCH --cpus-per-task=1
+                #SBATCH --cpus-per-task=2
                 ##### Partition name
                 #SBATCH -p cpu
                 ##### Name of job in queuing system
@@ -89,7 +89,7 @@ class RunnerConfig:
                 tol=1.0e-9, \
                 tol_scf=1.0e-7, \
                 alfa=0.5, \
-                dt=1e-8, \
+                dt=1e-7, \
                 MAX_TIME=100000/ \
             &physical_parameters \
                 n0_trapped=5.0, \
@@ -97,6 +97,8 @@ class RunnerConfig:
                 m1=0.7, \
                 m2=3.5, \
                 norbital=1, \
-                sigma=5.0/"
+                sigma=10.0, \
+                k_well_end = 10, \
+                interface_ind = 10/"
         )
         return params_nml

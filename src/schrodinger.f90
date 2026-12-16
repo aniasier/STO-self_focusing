@@ -130,6 +130,7 @@ MODULE SCHRODINGER
     INTEGER              :: i, j, k, iter
     REAL*8               :: energy, energy_old, norm, inv_norm
     REAL*8               :: kin_xy, kin_z, diag_coef, dV, h_psi
+    REAL*8               :: res2, sigma_E, tol_eig
 
     print *, "Potential max (Ha):", maxval(potential)
     print *, "Potential min (Ha):", minval(potential)
@@ -144,6 +145,7 @@ MODULE SCHRODINGER
     kin_xy    = -1.0d0 / (2.0d0 * m1 * dx * dx)
     kin_z     = -1.0d0 / (2.0d0 * m1 * dz * dz)
     diag_coef = -4.0d0 * kin_xy - 2.0d0 * kin_z
+    tol_eig = 1.0d-6
 
     ALLOCATE(psi(Nx, Ny, Nz))
     ALLOCATE(psi_new(Nx, Ny, Nz))
@@ -166,6 +168,7 @@ MODULE SCHRODINGER
     DO iter = 1, MAX_TIME
         energy = 0.0d0
         norm   = 0.0d0
+        res2   = 0.0d0
 
         ! 1. Jedna złączona pętla: liczy H*psi, energię stanu bieżącego, krok czasowy i normę
         !$omp parallel do collapse(2) reduction(+:energy, norm) private(i, j, k, h_psi) schedule(static)
@@ -177,6 +180,9 @@ MODULE SCHRODINGER
                           + (diag_coef + potential(i,j,k)) * psi(i,j,k)
 
                     energy = energy + psi(i,j,k) * h_psi
+                    if (iter > 2) then
+                        res2 = res2 + (h_psi - energy_old * psi(i,j,k))**2
+                    endif
                     psi_new(i,j,k) = psi(i,j,k) - dt * h_psi
                     norm = norm + psi_new(i,j,k)**2
                 END DO
@@ -186,6 +192,8 @@ MODULE SCHRODINGER
 
         energy   = energy * dV
         inv_norm = 1.0d0 / sqrt(norm * dV)
+        sigma_E  = sqrt(res2 * dV) / feV2au
+
 
         ! 2. Normalizacja i przepisanie psi_new -> psi (tylko wnętrze, brzegi pozostają zerowe)
         !$omp parallel do collapse(2) private(i, j, k) schedule(static)
@@ -198,8 +206,8 @@ MODULE SCHRODINGER
         END DO
         !$omp end parallel do
 
-        if ((iter > 5000 .AND. abs((energy - energy_old) / feV2au) < tol)) then
-            print *, "Schrodinger converged after", iter, "iterations"
+        if (iter > 10 .AND. sigma_E < tol_eig) then
+            print *, "Schrodinger converged after", iter, "iterations, sigma_E (eV):", sigma_E
             print *, "Total energy (meV): ", energy / feV2au * 1.0d3
             exit
         endif

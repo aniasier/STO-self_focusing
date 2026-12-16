@@ -8,7 +8,7 @@ PROGRAM MAIN
     USE SCHRODINGER
     IMPLICIT NONE
     REAL*8 :: eps_0, eps_sto, L_well, z_start
-    INTEGER*4 :: k_well_start
+    INTEGER*4 :: k_well_start, k_max
     REAL*8, ALLOCATABLE :: charge_trapped(:)
     REAL*8, ALLOCATABLE :: potential_z(:) ! potential calculated on the dense grid for epsilon calculation
     REAL*8, ALLOCATABLE :: potential_z_3d(:) ! interpolates on the coarse grid
@@ -128,9 +128,13 @@ PROGRAM MAIN
         density = -density
         delta_rho = sum(abs(density - density_old)) * dx * dx * dz_3d
         density = beta * density + (1.0d0 - beta) * density_old
+        k_max = MAXLOC(ABS(density(CEILING((nx-1)/2.0d0), CEILING((ny-1)/2.0d0), :)), DIM=1)
         CALL WRITE_DENSITY_2D_YZ(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_yz.dat')
         CALL WRITE_DENSITY_2D_XZ(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_xz.dat')
         CALL WRITE_DENSITY_2D_XY(density, Nx, Ny, Nz_3D, dx, dz_3D, './data/density_xy.dat')
+        CALL WRITE_DENSITY_CROSS_SECTION(density, Nx, Ny, Nz_3d, dz_3d, './data/density_crossection_z.dat')
+        CALL WRITE_DENSITY_CROSS_SECTION_X(density, Nx, Ny, Nz_3d, dx, k_max, './data/density_crossection_x.dat')
+        CALL WRITE_DENSITY_CROSS_SECTION_Y(density, Nx, Ny, Nz_3d, dx, k_max, './data/density_crossection_y.dat')
         delta_E_eV = abs(energy - energy_old) / feV2au
 
         PRINT *, "DEBUG iter:", iter, "Integral of density:", sum(density)*dx*dx*dz_3d

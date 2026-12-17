@@ -171,7 +171,7 @@ MODULE SCHRODINGER
         res2   = 0.0d0
 
         ! 1. Jedna złączona pętla: liczy H*psi, energię stanu bieżącego, krok czasowy i normę
-        !$omp parallel do collapse(2) reduction(+:energy, norm) private(i, j, k, h_psi) schedule(static)
+        !$omp parallel do collapse(2) reduction(+:energy, norm, res2) private(i, j, k, h_psi) schedule(static)
         DO k = 2, k_well_end - 1
             DO j = 2, Ny - 1
                 DO i = 2, Nx - 1
